@@ -101,7 +101,7 @@ const C = 3.0e8;
 const $ = id => document.getElementById(id);
 const S = { f: 5, N: 720, l: 8633, play: true, ans: false, t: 0 };
 const SLOW_LEG = 1.2; // スロー再生で片道にかける秒数
-let packets = [], lastEmit = 0, events = [];
+let packets = [], lastEmit = 0, events = [], lastEye = -1;
 const ND = 24; // 正面図に描く歯の数
 
 function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
@@ -141,10 +141,16 @@ function drawApp(dt){
   g.fillStyle = muted; g.textAlign = "center"; g.fillText("光源", xHM, y + 130); g.textAlign = "left";
   g.strokeStyle = css("--mirror"); g.lineWidth = 4; g.beginPath(); g.moveTo(xHM - 20, y + 20); g.lineTo(xHM + 20, y - 20); g.stroke();
   g.fillStyle = muted; g.textAlign = "right"; g.fillText("ハーフミラー", xHM - 14, y + 36); g.textAlign = "left";
-  // 光路（薄く）
-  g.strokeStyle = css("--light-soft"); g.lineWidth = 6;
-  g.beginPath(); g.moveTo(xHM, y + 80); g.lineTo(xHM, y); g.lineTo(xM, y); g.stroke();
-  g.beginPath(); g.moveTo(xHM, y); g.lineTo(xEye + 18, y); g.stroke();
+  // 光路（薄く）：行きは上，帰りは下の線
+  const yo = y, yb = y;
+  g.strokeStyle = css("--light-soft"); g.lineWidth = 4;
+  g.beginPath(); g.moveTo(xHM, y + 80); g.lineTo(xHM, yo); g.lineTo(xM, yo); g.stroke();
+  g.beginPath(); g.moveTo(xM, yb); g.lineTo(xEye + 18, yb); g.stroke();
+  // 向きの矢印
+  const arrow = (x, yy, dir) => { g.fillStyle = muted; g.beginPath(); g.moveTo(x + 6 * dir, yy); g.lineTo(x - 4 * dir, yy - 5); g.lineTo(x - 4 * dir, yy + 5); g.fill(); };
+  const xm = (xG + xM) / 2;
+  g.font = `600 11px ${css("--f-disp")}`; g.fillStyle = muted; g.textAlign = "center";
+  g.fillText("行き →", xm, yo - 10); g.fillText("← 帰り（反射した光・白丸）", xm, yb + 20); g.textAlign = "left";
   // 平面鏡
   g.fillStyle = css("--mirror"); g.fillRect(xM, y - 34, 8, 68);
   g.fillStyle = muted; g.fillText("平面鏡", xM - 30, y + 52);
@@ -165,34 +171,38 @@ function drawApp(dt){
   g.beginPath(); g.ellipse(xEye + 6, y, 12, 8, 0, 0, 7); g.strokeStyle = ink; g.lineWidth = 1.5; g.stroke();
   g.beginPath(); g.arc(xEye + 6, y, 4, 0, 7); g.fillStyle = ink; g.fill();
 
-  // 光のパケット（光源→ミラー→歯車→鏡→歯車→観測者）
+  // 光のパケット（光源→ハーフミラー→歯車→平面鏡で反射→歯車→観測者）
+  const v = (xM - xG) / SLOW_LEG;            // 画面上の光の速さ
+  const tRise = (y + 80 - yo) / v, tPre = tRise + (xG - xHM) / v, tMir = tPre + SLOW_LEG, tBack = tMir + SLOW_LEG;
   if (S.play) {
     S.t += dt;
-    if (S.t - lastEmit > 0.04) { lastEmit = S.t;
-      const passOut = gapAt(gearPhase(S.t, p)); // 行きのとき歯車のすき間か
-      packets.push({ t0: S.t, out: passOut, back: null });
+    if (S.t - lastEmit > 0.2) { lastEmit = S.t;
+      packets.push({ t0: S.t, out: gapAt(gearPhase(S.t + tPre, p)), back: gapAt(gearPhase(S.t + tBack, p)) });
     }
   }
-  const L1 = (xG - xHM), Lmid = xM - xG; // 片道の画面長
-  packets = packets.filter(k => S.t - k.t0 < 2 * SLOW_LEG + 1.2);
+  packets = packets.filter(k => S.t - k.t0 < tBack + (xG - xEye) / v + 0.5);
+  const streak = (x, yy, dx, dy, col, al, tl = 14, hollow = false) => {
+    g.globalAlpha = Math.max(0, al); g.strokeStyle = col; g.lineWidth = 3; g.lineCap = "round";
+    g.beginPath(); tl = Math.max(0, Math.min(14, tl)); g.moveTo(x - dx * tl, yy - dy * tl); g.lineTo(x, yy); g.stroke();
+    g.beginPath(); g.arc(x, yy, hollow ? 4.5 : 3.5, 0, 7); if (hollow) { g.fillStyle = "#fff"; g.fill(); g.lineWidth = 2.5; g.stroke(); } else { g.fillStyle = col; g.fill(); } g.globalAlpha = 1;
+  };
   for (const k of packets) {
-    const a = S.t - k.t0; let x, alpha = 1, col = Lc;
-    const vPre = Lmid / SLOW_LEG; // 画面上の速さを揃える
-    const tPre = L1 / vPre;       // ハーフミラー→歯車
+    const a = S.t - k.t0;
     if (!k.eOut && a >= tPre) { k.eOut = true; events.push({ t: S.t, type: "out", pass: k.out }); }
-    if (k.out && !k.eBack && a >= tPre + 2 * SLOW_LEG) { k.eBack = true; const pb = gapAt(gearPhase(k.t0 + tPre + 2 * SLOW_LEG, p)); events.push({ t: S.t, type: "back", pass: pb }); }
-    if (a < tPre) x = xHM + a * vPre;
-    else if (!k.out) { if (a - tPre > 0.15) continue; x = xG - 9; alpha = 1 - (a - tPre) / 0.15; }
-    else if (a < tPre + SLOW_LEG) x = xG + (a - tPre) * vPre;
-    else if (a < tPre + 2 * SLOW_LEG) x = xM - (a - tPre - SLOW_LEG) * vPre;
+    if (k.out && !k.eBack && a >= tBack) { k.eBack = true; events.push({ t: S.t, type: "back", pass: k.back }); }
+    if (a < tRise) streak(xHM, y + 80 - a * v, 0, -1, Lc, 1);
+    else if (a < tPre) streak(xHM + (a - tRise) * v, yo, 1, 0, Lc, 1, (a - tRise) * v);
+    else if (!k.out) { if (a - tPre < 0.2) streak(xG - 9, yo, 1, 0, Lc, 1 - (a - tPre) / 0.2); }
+    else if (a < tMir) streak(xG + (a - tPre) * v, yo, 1, 0, Lc, 1);
+    else if (a < tBack) streak(xM - (a - tMir) * v, yb, -1, 0, Lc, 1, (a - tMir) * v, true);
     else {
-      if (k.back === null) k.back = gapAt(gearPhase(k.t0 + tPre + 2 * SLOW_LEG, p));
-      const b = a - tPre - 2 * SLOW_LEG;
-      if (!k.back) { if (b > 0.25) continue; x = xG + 9; alpha = 1 - b / 0.25; col = css("--dark-mark"); }
-      else { x = xG - b * vPre; if (x < xEye + 18) continue; }
+      const b = a - tBack;
+      if (!k.back) { if (b < 0.35) { g.globalAlpha = 1 - b / 0.35; g.fillStyle = css("--dark-mark"); g.beginPath(); g.arc(xG + 11, yb, 5, 0, 7); g.fill(); g.globalAlpha = 1; } }
+      else { const x = xG - b * v; if (x > xEye + 18) streak(x, yb, -1, 0, Lc, 1, 14, true); else if (!k.eEye) { k.eEye = true; lastEye = S.t; } }
     }
-    g.globalAlpha = Math.max(0, alpha); g.fillStyle = col; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill();
   }
+  // 光が届いた瞬間，観測者の目が光る
+  if (S.t - lastEye < 0.2) { g.globalAlpha = 0.6 * (1 - (S.t - lastEye) / 0.2); g.fillStyle = Lc; g.beginPath(); g.arc(xEye + 6, y, 15, 0, 7); g.fill(); g.globalAlpha = 1; }
   g.globalAlpha = 1;
   g.font = `500 12px ${css("--f-disp")}`; g.fillStyle = muted;
   g.fillText("赤い点：もどってきた光が歯にさえぎられたところ", 10, h - 10);
