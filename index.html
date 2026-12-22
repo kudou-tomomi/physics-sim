@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>フィゾーの実験シミュレーター</title>
-<meta name="claude:search" content="フィゾーが歯車と平面鏡で光の速さを測った実験の高校物理シミュレーション。歯車の回転数・歯の数・距離を変えると、スロー再生の装置図、歯車のふちの拡大図、観測者に見える明るさと回転数のグラフが変わる。スマホやタブレットでも操作できる授業用教材。">
+<meta name="claude:search" content="フィゾーが歯車と平面鏡で光の速さを測った実験の高校物理シミュレーション。歯車の回転数を変えると、スロー再生の装置図と、すき間Aと歯Bを示した歯車のふちの拡大図が変わる。スマホやタブレットでも操作できる授業用教材。">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;600&display=swap">
@@ -35,10 +35,10 @@ header p{margin:4px 0 0;color:var(--muted);max-width:62em}
 .views{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;align-items:start}
 @media (max-width:620px){.views{grid-template-columns:minmax(0,1fr)}}
 .vlabel{font-size:13px;font-weight:700;margin:0 0 4px}
-.grid-bot{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px}
+.grid-bot{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 @media (max-width:860px){.grid-top,.grid-bot{grid-template-columns:minmax(0,1fr)}}
 canvas{display:block;width:100%;max-width:100%}
-.ctrl{display:grid;gap:14px}
+.ctrl{display:grid;gap:14px;align-content:start}
 .row label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:14px}
 .row output{font-family:var(--f-mono);font-weight:600;font-variant-numeric:tabular-nums;color:var(--light)}
 input[type=range]{width:100%;accent-color:var(--light)}
@@ -47,9 +47,6 @@ button{font-family:var(--f-disp);font-size:13px;font-weight:700;padding:7px 12px
 button:hover{border-color:var(--light)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--light);outline-offset:2px}
 button.on{background:var(--light);color:#fff;border-color:var(--light)}
-.readout{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;margin:0}
-.readout dt{color:var(--muted)}
-.readout dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
 .eye{display:flex;align-items:center;gap:16px}
 .lamp{width:72px;height:72px;border-radius:50%;border:2px solid var(--line);flex:none;transition:background .15s}
 .status{font-weight:900;font-size:20px}
@@ -61,7 +58,7 @@ button.on{background:var(--light);color:#fff;border-color:var(--light)}
 <div class="wrap">
   <header>
     <h1>フィゾーの実験シミュレーター</h1>
-    <p>歯車の回転数 f を変えると，往復してもどってきた光がすき間を通れるか，隣の歯にさえぎられるかが変わります。装置図は光の速さを大きく遅くしたスロー再生です。</p>
+    <p>歯車の回転数 f を変えたり，下の拡大図で帰りの歯車を指で動かしたりすると，すき間Aを通って往復してもどってきた光が，すき間Aを通れるか，隣の歯Bにさえぎられるかが変わります。装置図は光の速さを大きく遅くしたスロー再生です。</p>
   </header>
 
   <div class="grid-top">
@@ -77,51 +74,24 @@ button.on{background:var(--light);color:#fff;border-color:var(--light)}
           <canvas id="cv-app" height="260" aria-label="フィゾーの実験装置のアニメーション"></canvas>
         </div>
       </div>
-      <p class="note">光は歯車のふちの ● の位置（正面図）を通ります。この位置を真横から見たのが右の図です。距離 l は縮めて描いています。正面図は見やすいように歯を 24 枚に減らしていますが，すき間と歯の動き（ずれの量）は実際の N 枚のときと同じです。</p>
+      <p class="note">光は歯車のふちの ● の位置（正面図）を通ります。この位置を真横から見たのが右の図です。距離 l は縮めて描いています。正面図は見やすいように歯を 24 枚に減らしていますが，すき間と歯の動きは実際の 720 枚のときと同じです。</p>
     </section>
     <section class="panel ctrl" aria-label="条件の設定">
       <div class="row">
         <label for="f">歯車の回転数 f <output id="fo"></output></label>
         <input id="f" type="range" min="0" max="80" step="0.1" value="5">
       </div>
-      <div class="row">
-        <label for="n">歯の数 N <output id="no"></output></label>
-        <input id="n" type="range" min="100" max="1000" step="10" value="720">
-      </div>
-      <div class="row">
-        <label for="l">歯車〜鏡の距離 l <output id="lo"></output></label>
-        <input id="l" type="range" min="2000" max="20000" step="1" value="8633">
-      </div>
+      <p class="note" style="margin:0">歯の数 <b>N = 720</b>，歯車〜平面鏡の距離 <b>l = 8633 m</b>（フィゾーの実験の値で固定）。光の速さ c = 3.00×10⁸ m/s として計算しています。</p>
       <div class="btns">
-        <button id="b-preset" type="button">フィゾーの値に戻す</button>
         <button id="b-play" type="button" class="on">再生中</button>
-        <button id="b-ans" type="button">暗くなる f を表示</button>
       </div>
-      <p class="note">フィゾーの実験値：l = 8633 m，N = 720。光の速さ c = 3.00×10⁸ m/s として計算しています。</p>
     </section>
   </div>
 
   <div class="grid-bot">
     <section class="panel">
-      <h2>歯車のふちの拡大図：光が往復する間のずれ</h2>
-      <canvas id="cv-zoom" height="230" aria-label="行きと帰りの歯車の位置の比較"></canvas>
-      <dl class="readout" style="margin-top:8px">
-        <dt>光が往復する時間 2l／c</dt><dd id="r-trip"></dd>
-        <dt>歯1つ＋すき間1つが通過する時間 1／(Nf)</dt><dd id="r-per"></dd>
-        <dt>往復する間に歯車がずれる量</dt><dd id="r-shift"></dd>
-      </dl>
-    </section>
-    <section class="panel">
-      <h2>観測者に見える明るさ</h2>
-      <div class="eye">
-        <div class="lamp" id="lamp" role="img" aria-label="観測者に見える明るさ"></div>
-        <div>
-          <div class="status" id="st"></div>
-          <div class="note" id="st2"></div>
-        </div>
-      </div>
-      <canvas id="cv-graph" height="210" style="margin-top:12px" aria-label="回転数と明るさのグラフ"></canvas>
-      <div class="formula" id="formula"></div>
+      <h2>歯車のふちの拡大図：光が往復する間に歯車はどれだけ回るか</h2>
+      <canvas id="cv-zoom" height="300" style="touch-action:pan-y;cursor:grab" aria-label="行きと帰りの歯車の位置の比較"></canvas>
     </section>
   </div>
 </div>
@@ -164,13 +134,13 @@ function gearPhase(t, p){ return p.shift * t / (2 * SLOW_LEG); }
 function gapAt(phase){ const x = phase - Math.floor(phase); return x < 0.25 || x >= 0.75; } // 位相0がすき間の中央
 function drawApp(dt){
   const cv = $("cv-app"); const { g, w, h } = prep(cv); const p = physics();
-  const y = 100, xHM = 90, xG = Math.min(230, w * 0.28), xM = w - 34, xEye = 22;
+  const y = 100, xEye = 22, xHM = Math.max(105, w * 0.24), xG = xHM + Math.max(75, w * 0.2), xM = w - 34;
   const ink = css("--ink"), muted = css("--muted"), Lc = css("--light");
   // 光源とハーフミラー
   g.fillStyle = "#ffd966"; g.beginPath(); g.arc(xHM, y + 95, 14, 0, 7); g.fill();
-  g.fillStyle = muted; g.fillText("光源", xHM - 12, y + 130);
-  g.strokeStyle = css("--mirror"); g.lineWidth = 4; g.beginPath(); g.moveTo(xHM - 20, y - 20); g.lineTo(xHM + 20, y + 20); g.stroke();
-  g.fillStyle = muted; g.fillText("ハーフミラー", xHM + 16, y + 34);
+  g.fillStyle = muted; g.textAlign = "center"; g.fillText("光源", xHM, y + 130); g.textAlign = "left";
+  g.strokeStyle = css("--mirror"); g.lineWidth = 4; g.beginPath(); g.moveTo(xHM - 20, y + 20); g.lineTo(xHM + 20, y - 20); g.stroke();
+  g.fillStyle = muted; g.textAlign = "right"; g.fillText("ハーフミラー", xHM - 14, y + 36); g.textAlign = "left";
   // 光路（薄く）
   g.strokeStyle = css("--light-soft"); g.lineWidth = 6;
   g.beginPath(); g.moveTo(xHM, y + 80); g.lineTo(xHM, y); g.lineTo(xM, y); g.stroke();
@@ -189,7 +159,7 @@ function drawApp(dt){
   for (let yy = y - 46; yy < y + 46; yy++) if (!gapAt(ph - (yy - y) / P)) g.fillRect(xG - 9, yy, 18, 1);
   g.restore();
   g.strokeStyle = css("--gear-dark"); g.lineWidth = 1; g.strokeRect(xG - 9, y - 46, 18, 92);
-  g.fillStyle = muted; g.fillText("歯車（ふちを横から）", xG - 48, y + 62);
+  g.fillStyle = muted; g.textAlign = "center"; g.fillText("歯車（ふちを横から）", xG, y + 62); g.textAlign = "left";
   // 観測者
   g.fillStyle = ink; g.font = `700 13px ${css("--f-disp")}`; g.fillText("観測者", xEye - 10, y - 26);
   g.beginPath(); g.ellipse(xEye + 6, y, 12, 8, 0, 0, 7); g.strokeStyle = ink; g.lineWidth = 1.5; g.stroke();
@@ -270,101 +240,83 @@ function drawFront(){
   lg.forEach(([c, t], i) => { g.fillStyle = c; g.beginPath(); g.arc(10, h - 26 + i * 15, 4, 0, 7); g.fill(); g.fillStyle = muted; g.fillText(t, 18, h - 22 + i * 15); });
 }
 
-// ---------- 拡大図：行きと帰りのずれ ----------
+// ---------- 拡大図：行きと帰り ----------
+// 位相0：すき間Aの中央が光の通り道。歯車は右へ動く。すき間A の左隣が歯B。
 function drawZoom(){
   const cv = $("cv-zoom"); const { g, w, h } = prep(cv); const p = physics();
-  const P = Math.min(90, w / 6.5), cx = w / 2, ink = css("--ink"), muted = css("--muted");
+  const P = Math.min(110, w / 5.5), cx = w / 2, ink = css("--ink"), muted = css("--muted"), Lc = css("--light"), Rd = css("--dark-mark");
+  const sh = p.shift;
   const rows = [
-    { y: 52, ph: 0, label: "行き：光がすき間を通った瞬間" },
-    { y: 152, ph: p.shift, label: `帰り：光がもどってきた瞬間（${p.shift.toFixed(2)} 周期ずれた）` },
+    { y: 56, ph: 0, label: "行き：光がすき間Aを通りぬける" },
+    { y: 176, ph: sh, label: "帰り：光がもどってきたときの歯車（指で左右に動かせます）" },
   ];
   rows.forEach((r, i) => {
-    g.fillStyle = ink; g.font = `700 13px ${css("--f-disp")}`; g.fillText(r.label, 6, r.y - 28);
-    // すき間の中央をビーム位置に合わせる（ph=0 のとき）。位相が進むと歯が右へ動く
+    g.fillStyle = ink; g.font = `700 13px ${css("--f-disp")}`; g.textAlign = "left"; g.fillText(w < 600 && i === 1 ? "帰り：もどってきたとき（指で動かせます）" : r.label, 6, r.y - 30);
     g.fillStyle = css("--gear");
     for (let x = 0; x < w; x++) if (!gapAt(r.ph - (x - cx) / P)) g.fillRect(x, r.y - 18, 1, 40);
-    // 歯車の本体（下側）
-    g.fillStyle = css("--gear"); g.globalAlpha = 0.35; g.fillRect(0, r.y + 22, w, 10); g.globalAlpha = 1;
-    // 光の通り道
-    g.strokeStyle = i === 0 ? css("--light") : (p.B < 0.02 ? css("--dark-mark") : css("--light"));
-    g.globalAlpha = i === 0 ? 1 : Math.max(0.25, p.B); g.lineWidth = 4; g.setLineDash(i === 0 ? [] : [6, 4]);
-    g.beginPath(); g.moveTo(cx, r.y - 22); g.lineTo(cx, r.y + 26); g.stroke(); g.setLineDash([]); g.globalAlpha = 1;
+    g.globalAlpha = 0.35; g.fillRect(0, r.y + 22, w, 10); g.globalAlpha = 1;
+    // ラベル A（すき間），B（Aの左隣の歯）。位相 r.ph だけ右へ動く
+    const xA = cx + r.ph * P, xB = xA - P / 2;
+    g.font = `900 15px ${css("--f-disp")}`; g.textAlign = "center";
+    if (xA > 8 && xA < w - 8) { g.fillStyle = Lc; g.fillText("A", xA, r.y + 50); }
+    if (xB > 8 && xB < w - 8) { g.fillStyle = css("--gear-dark"); g.fillText("B", xB, r.y + 50); }
+    // 光
+    g.lineWidth = 5;
+    if (i === 0) { g.strokeStyle = Lc; g.beginPath(); g.moveTo(cx, r.y - 24); g.lineTo(cx, r.y + 26); g.stroke(); }
+    else {
+      const pass = gapAt(r.ph);
+      g.strokeStyle = pass ? Lc : Rd; g.beginPath();
+      if (pass) { g.moveTo(cx, r.y - 24); g.lineTo(cx, r.y + 26); }
+      else { g.moveTo(cx, r.y - 24); g.lineTo(cx, r.y - 18); }
+      g.stroke();
+      if (!pass) { g.fillStyle = Rd; g.beginPath(); g.arc(cx, r.y - 18, 6, 0, 7); g.fill(); }
+      // 判定（明るい／暗い）
+      const txt = pass ? "明るい：光が観測者に届く" : (r.ph < 1 ? "暗い：歯Bにさえぎられ届かない" : "暗い：歯にさえぎられ届かない");
+      g.font = `900 15px ${css("--f-disp")}`; const tw = g.measureText(txt).width + 24;
+      const bx = Math.max(6, Math.min(w - tw - 6, cx - tw / 2)), by = r.y + 62;
+      g.fillStyle = pass ? "#fff3c4" : "#3a3f4b"; g.strokeStyle = pass ? Lc : Rd; g.lineWidth = 2;
+      g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw, 28, 8) : g.rect(bx, by, tw, 28); g.fill(); g.stroke();
+      g.fillStyle = pass ? "#8a4b00" : "#ffffff"; g.textAlign = "center"; g.fillText(txt, bx + tw / 2, by + 19);
+    }
   });
-  // 矢印：歯車の動く向き
-  g.strokeStyle = muted; g.fillStyle = muted; g.lineWidth = 1.5;
-  g.beginPath(); g.moveTo(w - 120, h - 14); g.lineTo(w - 30, h - 14); g.stroke();
-  g.beginPath(); g.moveTo(w - 30, h - 14); g.lineTo(w - 38, h - 19); g.lineTo(w - 38, h - 9); g.fill();
-  g.font = `500 12px ${css("--f-disp")}`; g.fillText("歯車の動く向き", w - 210, h - 10);
-  g.fillText("オレンジの線：光の通り道", 6, h - 10);
-}
-
-// ---------- グラフ ----------
-function drawGraph(){
-  const cv = $("cv-graph"); const { g, w, h } = prep(cv); const p = physics();
-  const fmax = +$("f").max, L = 40, R = 12, T = 12, Bm = 34, W = w - L - R, H = h - T - Bm;
-  const X = f => L + f / fmax * W, Y = b => T + (1 - b) * H; const muted = css("--muted"), line = css("--line");
-  g.strokeStyle = line; g.lineWidth = 1;
-  [0, 0.5, 1].forEach(b => { g.beginPath(); g.moveTo(L, Y(b)); g.lineTo(L + W, Y(b)); g.stroke(); });
-  g.fillStyle = muted; g.font = `500 11px ${css("--f-mono")}`; g.textAlign = "right";
-  [0, 0.5, 1].forEach(b => g.fillText(b * 100 + "%", L - 5, Y(b) + 4));
-  g.textAlign = "center";
-  for (let f = 0; f <= fmax; f += 10) g.fillText(f, X(f), T + H + 15);
-  g.font = `500 12px ${css("--f-disp")}`; g.fillText("回転数 f [1/s]", L + W / 2, h - 3);
-  // 暗くなる回転数
-  if (S.ans) {
-    g.strokeStyle = css("--dark-mark"); g.setLineDash([3, 3]); g.fillStyle = css("--dark-mark"); g.font = `600 11px ${css("--f-mono")}`;
-    for (let k = 0; ; k++) { const fk = (2 * k + 1) * p.f1; if (fk > fmax) break;
-      g.beginPath(); g.moveTo(X(fk), T); g.lineTo(X(fk), T + H); g.stroke();
-      if (k < 3) g.fillText(fk.toFixed(1), X(fk), T + 10); }
-    g.setLineDash([]);
-  }
-  // 曲線
-  g.strokeStyle = css("--light"); g.lineWidth = 2.2; g.beginPath();
-  for (let i = 0; i <= 600; i++) { const f = fmax * i / 600; const s = f * S.N * p.trip; const ph = s - Math.floor(s);
-    const b = Math.abs(1 - 2 * ph); i ? g.lineTo(X(f), Y(b)) : g.moveTo(X(f), Y(b)); }
-  g.stroke();
-  // 現在値
-  g.fillStyle = css("--ink"); g.beginPath(); g.arc(X(S.f), Y(p.B), 5.5, 0, 7); g.fill();
-  g.strokeStyle = css("--ink"); g.lineWidth = 1; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(X(S.f), Y(p.B)); g.lineTo(X(S.f), T + H); g.stroke(); g.setLineDash([]);
-  g.textAlign = "left";
+  g.textAlign = "left"; g.strokeStyle = muted; g.fillStyle = muted; g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(w - 120, h - 12); g.lineTo(w - 30, h - 12); g.stroke();
+  g.beginPath(); g.moveTo(w - 30, h - 12); g.lineTo(w - 38, h - 17); g.lineTo(w - 38, h - 7); g.fill();
+  g.font = `500 12px ${css("--f-disp")}`; g.fillText("歯車の動く向き", w - 210, h - 8);
+  if (w >= 600) g.fillText("オレンジ：光の通り道　赤：歯にさえぎられた光", 6, h - 8);
 }
 
 // ---------- 数値表示 ----------
 function readouts(){
   const p = physics();
-  $("fo").textContent = S.f.toFixed(1) + " /s"; $("no").textContent = S.N + " 枚"; $("lo").textContent = S.l + " m";
-  $("r-trip").textContent = fmtE(p.trip) + " s";
-  $("r-per").textContent = S.f > 0 ? fmtE(1 / (S.N * S.f)) + " s" : "（止まっている）";
-  $("r-shift").textContent = p.shift.toFixed(2) + " 周期分";
-  const lv = Math.round(p.B * 100);
-  $("lamp").style.background = `rgba(255,190,70,${(0.06 + 0.94 * p.B).toFixed(3)})`;
-  $("lamp").style.boxShadow = p.B > 0.2 ? `0 0 ${Math.round(28 * p.B)}px rgba(255,170,40,${(0.7 * p.B).toFixed(2)})` : "none";
-  let st = "明るい", st2 = "もどってきた光がすき間を通り抜ける";
-  if (p.B < 0.05) { st = "最も暗い"; st2 = "もどってきた光が隣の歯にさえぎられる"; }
-  else if (p.B < 0.7) { st = "やや暗い"; st2 = "光の一部が歯にさえぎられる"; }
-  $("st").textContent = `${st}（${lv}%）`; $("st2").textContent = st2;
-  const cc = 4 * S.N * S.f * S.l;
-  $("formula").innerHTML = S.f > 0
-    ? `いまの f で c ＝ 4<i>Nfl</i> を計算すると <b>${fmtE(cc)} m/s</b><br>` +
-      (p.shift > 0.4 && p.shift < 0.6 ? `<span style="color:var(--ok);font-weight:700">ずれが約 0.5 周期（すき間が隣の歯の位置まで回った）＝ 最初に最も暗くなる条件です。</span>`
-        : `<span style="color:var(--muted)">最初に最も暗くなる f を探して，そのときの c を読み取ろう。</span>`)
-    : "歯車が止まっているので，光はそのままもどってくる。";
-  $("b-ans").textContent = S.ans ? `暗くなる f：${p.f1.toFixed(2)} /s ほか` : "暗くなる f を表示";
-  $("b-ans").classList.toggle("on", S.ans);
+  $("fo").textContent = S.f.toFixed(1) + " /s";
 }
 
 // ---------- イベント ----------
-["f", "n", "l"].forEach(id => $(id).addEventListener("input", () => {
-  S.f = +$("f").value; S.N = +$("n").value; S.l = +$("l").value; packets = []; readouts(); drawZoom(); drawGraph();
-}));
-$("b-preset").onclick = () => { $("n").value = 720; $("l").value = 8633; $("n").dispatchEvent(new Event("input")); };
+$("f").addEventListener("input", () => { S.f = +$("f").value; packets = []; readouts(); drawZoom(); });
+// 帰りの歯車をドラッグ → ずれが変わる（= 回転数 f が変わる）
+(() => {
+  const cv = $("cv-zoom"); let drag = null;
+  cv.addEventListener("pointerdown", e => {
+    const r = cv.getBoundingClientRect(); if (e.clientY - r.top < 110) return;
+    drag = { x: e.clientX, f: S.f }; cv.setPointerCapture(e.pointerId); cv.style.cursor = "grabbing";
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const w = cv.getBoundingClientRect().width, P = Math.min(110, w / 5.5), trip = 2 * S.l / C;
+    let f = drag.f + (e.clientX - drag.x) / P / (S.N * trip);
+    f = Math.max(0, Math.min(80, Math.round(f * 10) / 10));
+    if (f !== S.f) { S.f = f; $("f").value = f; packets = []; readouts(); drawZoom(); }
+  });
+  const end = () => { drag = null; cv.style.cursor = "grab"; };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+})();
 $("b-play").onclick = () => { S.play = !S.play; $("b-play").textContent = S.play ? "再生中" : "一時停止中"; $("b-play").classList.toggle("on", S.play); };
-$("b-ans").onclick = () => { S.ans = !S.ans; readouts(); drawGraph(); };
 
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let last = performance.now();
 function loop(now){ const dt = Math.min(0.05, (now - last) / 1000); last = now; drawApp(reduce ? 0.02 : dt); drawFront(); requestAnimationFrame(loop); }
-function redrawAll(){ readouts(); drawZoom(); drawGraph(); }
+function redrawAll(){ readouts(); drawZoom(); }
 window.addEventListener("resize", redrawAll);
 matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", redrawAll);
 new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
